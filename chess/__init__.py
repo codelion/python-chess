@@ -1848,20 +1848,18 @@ class Board(BaseBoard):
 
             for to_square in scan_reversed(targets):
                 if square_rank(to_square) in [0, 7]:
-                    yield Move(from_square, to_square, QUEEN)
-                    yield Move(from_square, to_square, ROOK)
-                    yield Move(from_square, to_square, BISHOP)
-                    yield Move(from_square, to_square, KNIGHT)
+                    for promotion in [QUEEN, ROOK, BISHOP, KNIGHT]:
+                        yield Move(from_square, to_square, promotion)
                 else:
                     yield Move(from_square, to_square)
 
         # Prepare pawn advance generation.
         if self.turn == WHITE:
             single_moves = pawns << 8 & ~self.occupied
-            double_moves = single_moves << 8 & ~self.occupied & (BB_RANK_3 | BB_RANK_4)
+            double_moves = (single_moves & BB_RANK_3) << 8 & ~self.occupied
         else:
             single_moves = pawns >> 8 & ~self.occupied
-            double_moves = single_moves >> 8 & ~self.occupied & (BB_RANK_6 | BB_RANK_5)
+            double_moves = (single_moves & BB_RANK_6) >> 8 & ~self.occupied
 
         single_moves &= to_mask
         double_moves &= to_mask
@@ -1871,10 +1869,8 @@ class Board(BaseBoard):
             from_square = to_square + (8 if self.turn == BLACK else -8)
 
             if square_rank(to_square) in [0, 7]:
-                yield Move(from_square, to_square, QUEEN)
-                yield Move(from_square, to_square, ROOK)
-                yield Move(from_square, to_square, BISHOP)
-                yield Move(from_square, to_square, KNIGHT)
+                for promotion in [QUEEN, ROOK, BISHOP, KNIGHT]:
+                    yield Move(from_square, to_square, promotion)
             else:
                 yield Move(from_square, to_square)
 
